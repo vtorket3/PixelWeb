@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Компания «Пиксель»</title>
+    <link rel="icon" type="image/x-icon" href="~/icon.ico" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <header class="app-header">
+    <div class="app-header-left">
+        @if (ViewData["ShowLogo"] as bool? == true)
+        {
+            <img class="app-logo" src="~/images/logo.svg" alt="Логотип компании «Пиксель»" />
+        }
+        <h1 class="app-title">@ViewData["Title"]</h1>
+    </div>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="app-user">
+            <span class="app-user-name">@User.Identity.Name</span>
+            <a class="btn btn-secondary" asp-page="/Logout">Выход</a>
+        </div>
+    }
+    </header>
+    <main class="app-main">
+        @RenderBody()
+    </main>
+    <partial name="_Message" model="@(TempData["Error"] as string ?? string.Empty)" />
+    <script src="~/js/site.js"></script>
+</body>
+</html>

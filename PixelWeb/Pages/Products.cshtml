@@ -1,0 +1,72 @@
+@page
+@model PixelWeb.Pages.ProductsModel
+@{
+    ViewData["Title"] = "Товары";
+    ViewData["ShowLogo"] = true;
+}
+
+<partial name="_Message" model="Model.ErrorMessage" />
+
+@if (Model.Products.Count > 0)
+{
+    <div class="product-list">
+        @foreach (Product product in Model.Products)
+        {
+            <div class="product-card @GetCardClass(product)">
+                <div class="product-photo-area">
+                    <img class="product-photo" src="@product.PhotoUrl" alt="Фото товара «@product.Name»" />
+                </div>
+                <div class="product-info">
+                    <div class="product-title">@product.Category | @product.Name</div>
+                    <div class="product-description">@product.Description</div>
+                    <div class="product-vendor">@product.Manufacturer; @product.Supplier</div>
+                    <div class="product-price">
+                        @if (product.Discount > 0)
+                        {
+                            <span class="price-old">@product.Price.ToString("N2")</span>
+                        }
+                        <span class="price-final">@product.FinalPrice.ToString("N2")</span>
+                        <span class="price-unit">руб.</span>
+                    </div>
+                    <div class="product-stock">Количество на складе: @product.StockQuantity @product.Unit</div>
+                </div>
+                <div class="product-discount">
+                    <div class="product-discount-title">Действующая скидка</div>
+                    <div class="product-discount-value">@GetDiscountText(product)</div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else if (string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <p class="empty-list">Список товаров пуст.</p>
+}
+
+@functions
+{
+    private static string GetCardClass(Product product)
+    {
+        if (product.StockQuantity == 0)
+        {
+            return "product-card--out-of-stock";
+        }
+
+        if (product.Discount > 20)
+        {
+            return "product-card--high-discount";
+        }
+
+        return string.Empty;
+    }
+
+    private static string GetDiscountText(Product product)
+    {
+        if (product.Discount == 0)
+        {
+            return "нет";
+        }
+
+        return product.Discount.ToString("0.##") + "%";
+    }
+}

@@ -1,0 +1,24 @@
+@page
+@model PixelWeb.Pages.LoginModel
+@{
+    ViewData["Title"] = "Авторизация";
+}
+
+<div class="login-panel">
+    <h2 class="panel-heading">Вход в систему</h2>
+    <partial name="_Message" model="Model.ErrorMessage" />
+    <form method="post" class="form">
+        <div class="form-row">
+            <label asp-for="Input.Login"></label>
+            <input asp-for="Input.Login" class="form-input" autofocus />
+        </div>
+        <div class="form-row">
+            <label asp-for="Input.Password"></label>
+            <input asp-for="Input.Password" class="form-input" />
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn">Войти</button>
+            <button type="submit" asp-page-handler="Guest" class="btn btn-secondary">Войти как гость</button>
+        </div>
+    </form>
+</div>
