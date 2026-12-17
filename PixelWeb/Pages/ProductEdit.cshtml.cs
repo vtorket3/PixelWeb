@@ -43,7 +43,7 @@ public class ProductEditModel : PageModel
 
     public List<SelectListItem> SupplierItems { get; set; } = new();
 
-    // Существующие производители — подсказки для поля ввода
+
     public List<string> ManufacturerItems { get; set; } = new();
 
     public string PageTitle => IsEdit ? "Редактирование товара" : "Добавление товара";
@@ -163,7 +163,6 @@ public class ProductEditModel : PageModel
 
         await _productRepository.UpdateAsync(Input, photoPath);
 
-        // После замены прежнее фото удаляется, если им пользуются другие товары
         if (newPhotoPath is not null
             && !string.IsNullOrEmpty(current.PhotoPath)
             && current.PhotoPath != PhotoService.Placeholder
@@ -205,7 +204,7 @@ public class ProductEditModel : PageModel
 
     private void SetReturnUrl(string? returnUrl)
     {
-        // Возврат возможен только на страницу этого приложения
+  
         ReturnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl! : "/Products";
     }
 

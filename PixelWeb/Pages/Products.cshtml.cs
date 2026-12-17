@@ -29,7 +29,7 @@ public class ProductsModel : PageModel
 
     public bool CanSearch => User.IsInRole(AppRoles.Administrator) || User.IsInRole(AppRoles.Manager);
 
-    // Адрес списка с текущими поиском, сортировкой и фильтром — для возврата с формы товара
+ 
     public string ReturnUrl
     {
         get
@@ -47,7 +47,7 @@ public class ProductsModel : PageModel
 
     public async Task OnGetAsync()
     {
-        // Гость и клиент просматривают товары без поиска, сортировки и фильтрации
+ 
         if (!CanSearch)
         {
             Filter = new ProductFilter();

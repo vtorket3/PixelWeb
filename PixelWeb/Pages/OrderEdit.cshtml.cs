@@ -131,7 +131,7 @@ public class OrderEditModel : PageModel
         return RedirectToPage("/Orders");
     }
 
-    // Дата выдачи не может предшествовать дате заказа
+
     private void ValidateDates()
     {
         if (Input.OrderDate.HasValue && Input.IssueDate.HasValue && Input.IssueDate.Value.Date < Input.OrderDate.Value.Date)

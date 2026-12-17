@@ -6,7 +6,7 @@ using PixelWeb.Models;
 
 namespace PixelWeb.Pages;
 
-// Заказы доступны менеджеру (просмотр) и администратору
+
 [Authorize(Policy = AppPolicies.StaffOnly)]
 public class OrdersModel : PageModel
 {
