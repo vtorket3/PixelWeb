@@ -9,25 +9,55 @@
 </head>
 <body>
     <header class="app-header">
-    <div class="app-header-left">
-        @if (ViewData["ShowLogo"] as bool? == true)
-        {
-            <img class="app-logo" src="~/images/logo.svg" alt="Логотип компании «Пиксель»" />
-        }
-        <h1 class="app-title">@ViewData["Title"]</h1>
-    </div>
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <div class="app-user">
-            <span class="app-user-name">@User.Identity.Name</span>
-            <a class="btn btn-secondary" asp-page="/Logout">Выход</a>
+        <div class="app-header-left">
+            @if (ViewData["ShowLogo"] as bool? == true)
+            {
+                <img class="app-logo" src="~/images/logo.svg" alt="Логотип компании «Пиксель»" />
+            }
+            <h1 class="app-title">@ViewData["Title"]</h1>
         </div>
-    }
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="app-user">
+                <span class="app-user-name">@User.Identity.Name</span>
+                <a class="btn btn-secondary" asp-page="/Logout">Выход</a>
+            </div>
+        }
     </header>
     <main class="app-main">
         @RenderBody()
     </main>
     <partial name="_Message" model="@(TempData["Error"] as string ?? string.Empty)" />
+    <div id="confirmDialog" class="dialog hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div id="orderDialog" class="dialog hidden" role="dialog" aria-modal="true" aria-labelledby="orderDialogTitle">
+            <div class="dialog-box">
+                <div class="dialog-icon dialog-icon-warning">⚠</div>
+                <h2 class="dialog-title" id="orderDialogTitle">Подтверждение</h2>
+                <p class="dialog-text" id="orderDialogText"></p>
+                <div class="dialog-actions">
+                    <form method="post" id="orderDeleteForm">
+                        <input type="hidden" id="orderDeleteID" name="OrderID" />
+                        <button type="submit" class="btn btn-danger" id="orderConfirmYes">Удалить</button>
+                    </form>
+                    <button type="button" class="btn btn-secondary" id="orderConfirmNo">Отмена</button>
+                </div>
+            </div>
+        </div>
+        <div class="dialog-box">
+            <div class="dialog-icon dialog-icon-warning">⚠</div>
+            <h2 class="dialog-title" id="confirmTitle">Подтверждение</h2>
+            <p class="dialog-text" id="confirmText"></p>
+            <div class="dialog-actions">
+                <form method="post" id="confirmForm">
+                    <input type="hidden" id="confirmProductID" name="ProductID" />
+                    <input type="hidden" id="confirmReturnUrl" name="ReturnUrl" />
+                    <button type="submit" class="btn btn-danger" id="confirmYes">Удалить</button>
+                </form>
+                <button type="button" class="btn btn-secondary" id="confirmNo">Отмена</button>
+            </div>
+        </div>
+    </div>
     <script src="~/js/site.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,0 +1,66 @@
+﻿@page
+@model PixelWeb.Pages.OrdersModel
+@{
+    ViewData["Title"] = "Заказы";
+}
+
+<partial name="_Notice" model="Model.Notice" />
+
+@if (Model.CanEdit)
+{
+    <div class="toolbar">
+        <a class="btn" asp-page="OrderEdit">Добавить заказ</a>
+    </div>
+}
+
+@if (Model.Orders.Count > 0)
+{
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Артикул заказа</th>
+                <th>Статус заказа</th>
+                <th>Адрес пункта выдачи</th>
+                <th>Дата заказа</th>
+                <th>Дата выдачи</th>
+                @if (Model.CanEdit)
+                {
+                    <th></th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (OrderRow order in Model.Orders)
+            {
+                <tr>
+                    <td>@order.Article</td>
+                    <td>@order.StatusName</td>
+                    <td>@order.PickupPointAddress</td>
+                    <td>@order.OrderDate.ToString("dd.MM.yyyy")</td>
+                    <td>@order.IssueDate.ToString("dd.MM.yyyy")</td>
+                    @if (Model.CanEdit)
+                    {
+                        <td>
+                            <a class="btn btn-secondary btn-small" asp-page="OrderEdit"
+                               asp-route-id="@order.OrderID">Редактировать</a>
+                            <button type="button" class="btn btn-danger btn-small"
+                                    data-order-delete-id="@order.OrderID" data-order-article="@order.Article"
+                                    data-order-delete-url="@Url.Page("OrderDelete")">
+                                Удалить
+                            </button>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else if (Model.Notice is null)
+{
+    <p class="empty-list">Список заказов пуст.</p>
+}
+
+@section Scripts
+{
+    <script src="~/js/orderList.js"></script>
+}

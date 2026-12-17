@@ -1,0 +1,88 @@
+﻿@page "{id?}"
+@model PixelWeb.Pages.OrderEditModel
+@{
+    ViewData["Title"] = Model.PageTitle;
+}
+
+@if (!Model.OrderFound)
+{
+    <div class="notice notice-error" role="alert">
+        <span class="notice-icon">✖</span>
+        <div>
+            <div class="notice-title">Заказ не найден</div>
+            <div class="notice-text">Заказ не найден или уже удалён. Обновите список заказов.</div>
+        </div>
+    </div>
+    <a class="btn btn-secondary" asp-page="/Orders">Вернуться к списку</a>
+}
+else
+{
+    <div class="edit-panel">
+        <h2 class="panel-heading">@Model.PageTitle</h2>
+        <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+        <form method="post" class="form">
+            <input type="hidden" asp-for="Input.OrderID" />
+            <div class="form-row">
+                <label asp-for="Input.Article"></label>
+                @if (Model.IsEdit)
+                {
+                    <input asp-for="Input.Article" class="form-input" readonly />
+                }
+                else
+                {
+                    <input asp-for="Input.Article" class="form-input" />
+                }
+                <span asp-validation-for="Input.Article" class="field-error"></span>
+            </div>
+            <div class="form-row">
+                <label asp-for="Input.OrderStatusID"></label>
+                <select asp-for="Input.OrderStatusID" asp-items="Model.StatusItems" class="form-input">
+                    <option value="">— Выберите статус —</option>
+                </select>
+                <span asp-validation-for="Input.OrderStatusID" class="field-error"></span>
+            </div>
+            <div class="form-row">
+                <label asp-for="Input.PickupPointAddress"></label>
+                <input asp-for="Input.PickupPointAddress" class="form-input" list="pickupPointList" />
+                <datalist id="pickupPointList">
+                    @foreach (string address in Model.PickupPointItems)
+                    {
+                        <option value="@address"></option>
+                    }
+                </datalist>
+                <span asp-validation-for="Input.PickupPointAddress" class="field-error"></span>
+            </div>
+            <div class="form-row form-row-pair">
+                <div class="form-row">
+                    <label asp-for="Input.OrderDate"></label>
+                    <input asp-for="Input.OrderDate" class="form-input" type="date" />
+                    <span asp-validation-for="Input.OrderDate" class="field-error"></span>
+                </div>
+                <div class="form-row">
+                    <label asp-for="Input.IssueDate"></label>
+                    <input asp-for="Input.IssueDate" class="form-input" type="date" />
+                    <span asp-validation-for="Input.IssueDate" class="field-error"></span>
+                </div>
+            </div>
+            @if (Model.IsEdit && Model.Items.Count > 0)
+            {
+                <div class="form-row">
+                    <span>Состав заказа (изменение не требуется)</span>
+                    <ul class="order-items">
+                        @foreach (OrderItemInfo item in Model.Items)
+                        {
+                            <li>@item.ProductArticle — @item.ProductName, @item.Quantity шт.</li>
+                        }
+                    </ul>
+                </div>
+            }
+            <div class="form-actions">
+                <button type="submit" class="btn">Сохранить</button>
+                <button type="submit" asp-page-handler="Cancel" class="btn btn-secondary"
+                        formnovalidate>
+                    Отмена
+                </button>
+            </div>
+        </form>
+    </div>
+}

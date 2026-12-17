@@ -2,7 +2,11 @@
 
 @if (!string.IsNullOrEmpty(Model))
 {
-    <div class="message message-error" role="alert">
-        @Model
+    <div class="notice notice-error" role="alert">
+        <span class="notice-icon">✖</span>
+        <div>
+            <div class="notice-title">Ошибка</div>
+            <div class="notice-text">@Model</div>
+        </div>
     </div>
 }

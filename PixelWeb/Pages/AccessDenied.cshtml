@@ -1,0 +1,15 @@
+@page
+@model PixelWeb.Pages.AccessDeniedModel
+@{
+    ViewData["Title"] = "Доступ запрещён";
+}
+
+<div class="notice notice-warning" role="alert">
+    <div class="notice-title">Доступ запрещён</div>
+    <div class="notice-text">
+        У вашей роли нет прав для выполнения этого действия. Обратитесь к администратору.
+    </div>
+</div>
+<p>
+    <a class="btn btn-secondary" asp-page="/Products">Вернуться к товарам</a>
+</p>

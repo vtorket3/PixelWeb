@@ -10,43 +10,64 @@ namespace PixelWeb.Pages;
 public class ProductsModel : PageModel
 {
     private readonly ProductRepository _productRepository;
+    private readonly PhotoService _photoService;
 
-    private readonly IWebHostEnvironment _environment;
-
-    public ProductsModel(IConfiguration configuration, IWebHostEnvironment environment)
+    public ProductsModel(IConfiguration configuration, PhotoService photoService)
     {
         _productRepository = new ProductRepository(configuration);
-        _environment = environment;
+        _photoService = photoService;
     }
+
+    [BindProperty(SupportsGet = true)]
+    public ProductFilter Filter { get; set; } = new();
 
     public List<Product> Products { get; set; } = new();
 
-    public string? ErrorMessage { get; set; }
+    public Notice? Notice { get; set; }
+
+    public bool CanEdit => User.IsInRole(AppRoles.Administrator);
+
+    public bool CanSearch => User.IsInRole(AppRoles.Administrator) || User.IsInRole(AppRoles.Manager);
+
+    // Адрес списка с текущими поиском, сортировкой и фильтром — для возврата с формы товара
+    public string ReturnUrl
+    {
+        get
+        {
+            var query = new List<KeyValuePair<string, string?>>
+            {
+                new("Filter.Search", Filter.Search),
+                new("Filter.Sort", Filter.Sort),
+                new("Filter.DiscountRange", Filter.DiscountRange)
+            };
+
+            return "/Products" + QueryString.Create(query).ToUriComponent();
+        }
+    }
 
     public async Task OnGetAsync()
     {
+        // Гость и клиент просматривают товары без поиска, сортировки и фильтрации
+        if (!CanSearch)
+        {
+            Filter = new ProductFilter();
+        }
+
+        Notice = Notice.FromJson(TempData["Notice"] as string);
+
         try
         {
-            Products = await _productRepository.GetAllAsync();
-            ResolvePhotoPaths();
+            Products = await _productRepository.GetFilteredAsync(Filter);
+
+            foreach (Product product in Products)
+            {
+                product.PhotoUrl = _photoService.ResolveUrl(product.PhotoPath) ?? "/picture.png";
+            }
         }
         catch (Exception)
         {
             Products = new List<Product>();
-            ErrorMessage = "Не удалось загрузить товары. Проверьте подключение к базе данных.";
-        }
-    }
-
-    private void ResolvePhotoPaths()
-    {
-        foreach (Product product in Products)
-        {
-            string relativePath = string.IsNullOrWhiteSpace(product.PhotoPath) ? "picture.png" : product.PhotoPath;
-
-            // Файла нет на диске — показываем общую заглушку
-            bool fileExists = _environment.WebRootFileProvider.GetFileInfo(relativePath).Exists;
-
-            product.PhotoUrl = fileExists ? "/" + relativePath : "/picture.png";
+            Notice = Notice.Error("Ошибка загрузки", "Не удалось загрузить товары. Проверьте подключение к базе данных.");
         }
     }
 }

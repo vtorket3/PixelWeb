@@ -1,11 +1,46 @@
 @page
 @model PixelWeb.Pages.ProductsModel
 @{
-    ViewData["Title"] = "������";
+    ViewData["Title"] = "Товары";
     ViewData["ShowLogo"] = true;
 }
 
-<partial name="_Message" model="Model.ErrorMessage" />
+<partial name="_Notice" model="Model.Notice" />
+
+@if (Model.CanSearch)
+{
+    <form method="get" class="filter-panel" id="productFilter">
+        <div class="filter-row">
+            <input type="text" asp-for="Filter.Search" class="form-input filter-search"
+                   placeholder="Поиск по любым данным товара" autocomplete="off" />
+            <select asp-for="Filter.DiscountRange" class="form-input filter-select" title="Фильтр по скидке">
+                <option value="all">Все диапазоны</option>
+                <option value="low">0–9,99%</option>
+                <option value="mid">10–19,99%</option>
+                <option value="high">20% и более</option>
+            </select>
+            <select asp-for="Filter.Sort" class="form-input filter-select" title="Сортировка">
+                <option value="name">По наименованию</option>
+                <option value="priceAsc">Цена: по возрастанию</option>
+                <option value="priceDesc">Цена: по убыванию</option>
+                <option value="stockAsc">Количество: по возрастанию</option>
+                <option value="stockDesc">Количество: по убыванию</option>
+            </select>
+        </div>
+    </form>
+}
+@if (User.IsInRole(AppRoles.Administrator) || User.IsInRole(AppRoles.Manager))
+{
+    <div class="toolbar">
+        <a class="btn btn-secondary" asp-page="/Orders">Заказы</a>
+    </div>
+}
+@if (Model.CanEdit)
+{
+    <div class="toolbar">
+        <a class="btn" asp-page="ProductEdit" asp-route-returnUrl="@Model.ReturnUrl">Добавить товар</a>
+    </div>
+}
 
 @if (Model.Products.Count > 0)
 {
@@ -14,7 +49,7 @@
         {
             <div class="product-card @GetCardClass(product)">
                 <div class="product-photo-area">
-                    <img class="product-photo" src="@product.PhotoUrl" alt="���� ������ �@product.Name�" />
+                    <img class="product-photo" src="@product.PhotoUrl" alt="Фото товара «@product.Name»" />
                 </div>
                 <div class="product-info">
                     <div class="product-title">@product.Category | @product.Name</div>
@@ -23,28 +58,48 @@
                     <div class="product-price">
                         @if (product.Discount > 0)
                         {
-                            <span class="price-old">@product.Price.ToString("N2")</span>
+                            <span class="price-old">@Format.Money(product.Price)</span>
                         }
-                        <span class="price-final">@product.FinalPrice.ToString("N2")</span>
-                        <span class="price-unit">���.</span>
+                        <span class="price-final">@Format.Money(product.FinalPrice)</span>
+                        <span class="price-unit">руб.</span>
                     </div>
-                    <div class="product-stock">���������� �� ������: @product.StockQuantity @product.Unit</div>
+                    <div class="product-stock">Количество на складе: @product.StockQuantity @product.Unit</div>
                 </div>
-                <div class="product-discount">
-                    <div class="product-discount-title">����������� ������</div>
-                    <div class="product-discount-value">@GetDiscountText(product)</div>
+                <div class="product-side">
+                    <div class="product-discount">
+                        <div class="product-discount-title">Действующая скидка</div>
+                        <div class="product-discount-value">@GetDiscountText(product)</div>
+                    </div>
+                    @if (Model.CanEdit)
+                    {
+                        <div class="product-actions">
+                            <a class="btn btn-secondary btn-small"
+                               asp-page="ProductEdit" asp-route-id="@product.ProductID"
+                               asp-route-returnUrl="@Model.ReturnUrl">Редактировать</a>
+                            <button type="button" class="btn btn-danger btn-small"
+                                    data-delete-id="@product.ProductID" data-delete-name="@product.Name"
+                                    data-delete-url="@Url.Page("ProductDelete")"
+                                    data-return-url="@Model.ReturnUrl">Удалить</button>
+                        </div>
+                    }
                 </div>
             </div>
         }
     </div>
 }
-else if (string.IsNullOrEmpty(Model.ErrorMessage))
+else if (Model.Notice is null)
 {
-    <p class="empty-list">������ ������� ����.</p>
+    <p class="empty-list">По вашему запросу товары не найдены.</p>
+}
+
+@section Scripts
+{
+    <script src="~/js/productList.js"></script>
 }
 
 @functions
 {
+   
     private static string GetCardClass(Product product)
     {
         if (product.StockQuantity == 0)
@@ -64,7 +119,7 @@ else if (string.IsNullOrEmpty(Model.ErrorMessage))
     {
         if (product.Discount == 0)
         {
-            return "���";
+            return "нет";
         }
 
         return product.Discount.ToString("0.##") + "%";

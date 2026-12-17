@@ -1,0 +1,19 @@
+@model PixelWeb.Models.Notice?
+
+@if (Model is not null)
+{
+    string icon = Model.Kind switch
+    {
+        PixelWeb.Models.Notice.SuccessKind => "✔",
+        PixelWeb.Models.Notice.WarningKind => "⚠",
+        _ => "✖"
+    };
+
+    <div class="notice notice-@Model.Kind" role="alert">
+        <span class="notice-icon">@icon</span>
+        <div>
+            <div class="notice-title">@Model.Title</div>
+            <div class="notice-text">@Model.Text</div>
+        </div>
+    </div>
+}

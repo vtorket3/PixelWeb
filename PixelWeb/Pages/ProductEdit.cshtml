@@ -1,0 +1,115 @@
+@page "{id?}"
+@model PixelWeb.Pages.ProductEditModel
+@{
+    ViewData["Title"] = Model.PageTitle;
+}
+
+@if (!Model.ProductFound)
+{
+    <div class="notice notice-error" role="alert">
+        <div class="notice-title">Товар не найден</div>
+        <div class="notice-text">Товар не найден или уже удалён. Обновите список товаров.</div>
+    </div>
+    <a class="btn btn-secondary" href="@Model.ReturnUrl">Вернуться к списку</a>
+}
+else
+{
+    <div class="edit-panel">
+        <h2 class="panel-heading">@Model.PageTitle</h2>
+        <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+        <form method="post" enctype="multipart/form-data" class="form">
+            <input type="hidden" asp-for="Input.ProductID" />
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div class="form-row">
+                <label asp-for="Input.Article"></label>
+                @if (Model.IsEdit)
+                {
+                    <input asp-for="Input.Article" class="form-input" readonly />
+                }
+                else
+                {
+                    <input asp-for="Input.Article" class="form-input" />
+                }
+                <span asp-validation-for="Input.Article" class="field-error"></span>
+            </div>
+            <div class="form-row">
+                <label asp-for="Input.Name"></label>
+                <input asp-for="Input.Name" class="form-input" />
+                <span asp-validation-for="Input.Name" class="field-error"></span>
+            </div>
+            <div class="form-row">
+                <label asp-for="Input.CategoryID"></label>
+                <select asp-for="Input.CategoryID" asp-items="Model.CategoryItems" class="form-input">
+                    <option value="">— Выберите категорию —</option>
+                </select>
+                <span asp-validation-for="Input.CategoryID" class="field-error"></span>
+            </div>
+            <div class="form-row">
+                <label asp-for="Input.Description"></label>
+                <textarea asp-for="Input.Description" class="form-input" rows="3"></textarea>
+                <span asp-validation-for="Input.Description" class="field-error"></span>
+            </div>
+            <div class="form-row">
+                <label asp-for="Input.Manufacturer"></label>
+                <input asp-for="Input.Manufacturer" class="form-input" list="manufacturerList" />
+                <datalist id="manufacturerList">
+                    @foreach (string manufacturer in Model.ManufacturerItems)
+                    {
+                        <option value="@manufacturer"></option>
+                    }
+                </datalist>
+                <span asp-validation-for="Input.Manufacturer" class="field-error"></span>
+            </div>
+            <div class="form-row">
+                <label asp-for="Input.SupplierID"></label>
+                <select asp-for="Input.SupplierID" asp-items="Model.SupplierItems" class="form-input">
+                    <option value="">— Выберите поставщика —</option>
+                </select>
+                <span asp-validation-for="Input.SupplierID" class="field-error"></span>
+            </div>
+            <div class="form-row form-row-pair">
+                <div class="form-row">
+                    <label asp-for="Input.Price"></label>
+                    <input asp-for="Input.Price" class="form-input" />
+                    <span asp-validation-for="Input.Price" class="field-error"></span>
+                </div>
+                <div class="form-row">
+                    <label asp-for="Input.Unit"></label>
+                    <input asp-for="Input.Unit" class="form-input" />
+                    <span asp-validation-for="Input.Unit" class="field-error"></span>
+                </div>
+            </div>
+            <div class="form-row form-row-pair">
+                <div class="form-row">
+                    <label asp-for="Input.StockQuantity"></label>
+                    <input asp-for="Input.StockQuantity" class="form-input" />
+                    <span asp-validation-for="Input.StockQuantity" class="field-error"></span>
+                </div>
+                <div class="form-row">
+                    <label asp-for="Input.Discount"></label>
+                    <input asp-for="Input.Discount" class="form-input" />
+                    <span asp-validation-for="Input.Discount" class="field-error"></span>
+                </div>
+            </div>
+            <div class="form-row">
+                <label asp-for="Photo">Фото (не более 300×200, сохраняется с соблюдением пропорций)</label>
+                <div class="photo-row">
+                    <img class="photo-preview" id="photoPreview" src="@Model.PhotoUrl" alt="Фото товара" />
+                    <input asp-for="Photo" class="form-input" accept="image/png,image/jpeg,image/gif,image/bmp" />
+                </div>
+                <span asp-validation-for="Photo" class="field-error"></span>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn">Сохранить</button>
+                <button type="submit" asp-page-handler="Cancel" class="btn btn-secondary"
+                        formnovalidate>Отмена</button>
+            </div>
+        </form>
+    </div>
+}
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/productEdit.js"></script>
+}
