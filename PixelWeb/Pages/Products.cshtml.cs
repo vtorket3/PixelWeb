@@ -47,10 +47,23 @@ public class ProductsModel : PageModel
 
     public async Task OnGetAsync()
     {
- 
         if (!CanSearch)
         {
             Filter = new ProductFilter();
+        }
+        if (string.IsNullOrWhiteSpace(Filter.Search))
+        {
+            Filter.Search = string.Empty;
+        }
+
+        if (string.IsNullOrEmpty(Filter.Sort) || !new[] { "name", "priceAsc", "priceDesc", "stockAsc", "stockDesc" }.Contains(Filter.Sort))
+        {
+            Filter.Sort = "name";
+        }
+
+        if (string.IsNullOrEmpty(Filter.DiscountRange) || !new[] { "all", "low", "mid", "high" }.Contains(Filter.DiscountRange))
+        {
+            Filter.DiscountRange = "all";
         }
 
         Notice = Notice.FromJson(TempData["Notice"] as string);
@@ -64,10 +77,10 @@ public class ProductsModel : PageModel
                 product.PhotoUrl = _photoService.ResolveUrl(product.PhotoPath) ?? "/picture.png";
             }
         }
-        catch (Exception)
+        catch (Exception exception)
         {
             Products = new List<Product>();
-            Notice = Notice.Error("Ошибка загрузки", "Не удалось загрузить товары. Проверьте подключение к базе данных.");
+            Notice = Notice.Error("Ошибка загрузки", exception.Message);
         }
     }
 }

@@ -28,21 +28,8 @@
         @RenderBody()
     </main>
     <partial name="_Message" model="@(TempData["Error"] as string ?? string.Empty)" />
+
     <div id="confirmDialog" class="dialog hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-        <div id="orderDialog" class="dialog hidden" role="dialog" aria-modal="true" aria-labelledby="orderDialogTitle">
-            <div class="dialog-box">
-                <div class="dialog-icon dialog-icon-warning">⚠</div>
-                <h2 class="dialog-title" id="orderDialogTitle">Подтверждение</h2>
-                <p class="dialog-text" id="orderDialogText"></p>
-                <div class="dialog-actions">
-                    <form method="post" id="orderDeleteForm">
-                        <input type="hidden" id="orderDeleteID" name="OrderID" />
-                        <button type="submit" class="btn btn-danger" id="orderConfirmYes">Удалить</button>
-                    </form>
-                    <button type="button" class="btn btn-secondary" id="orderConfirmNo">Отмена</button>
-                </div>
-            </div>
-        </div>
         <div class="dialog-box">
             <div class="dialog-icon dialog-icon-warning">⚠</div>
             <h2 class="dialog-title" id="confirmTitle">Подтверждение</h2>
@@ -57,6 +44,22 @@
             </div>
         </div>
     </div>
+
+    <div id="orderDialog" class="dialog hidden" role="dialog" aria-modal="true" aria-labelledby="orderDialogTitle">
+        <div class="dialog-box">
+            <div class="dialog-icon dialog-icon-warning">⚠</div>
+            <h2 class="dialog-title" id="orderDialogTitle">Подтверждение</h2>
+            <p class="dialog-text" id="orderDialogText"></p>
+            <div class="dialog-actions">
+                <form method="post" id="orderDeleteForm">
+                    <input type="hidden" id="orderDeleteID" name="OrderID" />
+                    <button type="submit" class="btn btn-danger" id="orderConfirmYes">Удалить</button>
+                </form>
+                <button type="button" class="btn btn-secondary" id="orderConfirmNo">Отмена</button>
+            </div>
+        </div>
+    </div>
+
     <script src="~/js/site.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -5,6 +5,9 @@
 }
 
 <partial name="_Notice" model="Model.Notice" />
+<div class="toolbar">
+    <a class="btn btn-secondary" asp-page="/Products">← Вернуться к списку товаров</a>
+</div>
 
 @if (Model.CanEdit)
 {
@@ -41,10 +44,10 @@
                     @if (Model.CanEdit)
                     {
                         <td>
-                            <a class="btn btn-secondary btn-small" asp-page="OrderEdit"
-                               asp-route-id="@order.OrderID">Редактировать</a>
+                            <a class="btn btn-secondary btn-small" asp-page="OrderEdit" asp-route-id="@order.OrderID">Редактировать</a>
                             <button type="button" class="btn btn-danger btn-small"
-                                    data-order-delete-id="@order.OrderID" data-order-article="@order.Article"
+                                    data-order-delete-id="@order.OrderID"
+                                    data-order-article="@order.Article"
                                     data-order-delete-url="@Url.Page("OrderDelete")">
                                 Удалить
                             </button>
